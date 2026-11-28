@@ -1,7 +1,7 @@
 ---
 name: scroll-story-3d-site
 description: Build a "3D scroll story" client demo site — one Blender-made hero object (a cake, a bouquet, a box, a product) that turns, opens, explodes into labelled parts and re-forms as the visitor scrolls, wrapped in a max-motion GSAP + Lenis + Three.js site made from the client's own Instagram photos, reviewed to a pass mark and published on GitHub Pages. Use when the user asks for a site "like B for Baking", "like Palmo", "with a 3D object that comes apart on scroll", "3D scroll", or "do the usual 3D build for <client>". Works in Claude Code or ChatGPT: everything needed is in this one file. It improves itself — after every build or review round, append to the Lessons log at the bottom.
-version: 1.1 (2026-11-28): added render-sequence mode and mode choice (from the Bloom Box plan). 1.0 was distilled from the B for Baking (Nov 2026), Robert Junior, Imprint, Lifetouch and Roots builds
+version: 1.2 (2026-11-28): added the art-direction layer (section 3b) and companion expert skills. 1.1 added render-sequence mode. 1.0 was distilled from the B for Baking (Nov 2026), Robert Junior, Imprint, Lifetouch and Roots builds
 ---
 
 # 3D Scroll Story Site
@@ -9,6 +9,17 @@ version: 1.1 (2026-11-28): added render-sequence mode and mode choice (from the 
 The deliverable is always: **a researched, max-motion demo site whose story is told by one 3D object built in Blender, reviewed to a pass mark, live on GitHub Pages, plus a short message the designer can send the client.**
 
 This file is a living playbook. Read it top to bottom before a build. Follow the "Learn" phase at the end of every build and every review round — that is how it gets better each time.
+
+### Companion skills (load these too; they hold the expert craft this file points to)
+
+| Area | Skill | Source |
+|---|---|---|
+| GSAP (official) | gsap-core, gsap-timeline, gsap-scrolltrigger, gsap-plugins, gsap-utils, gsap-performance | https://github.com/greensock/gsap-skills (skills/<name>/SKILL.md) |
+| Blender (Blender Studio practice) | scenario-blender-expert (load first), -animation, -lighting-rendering, -previs-storyboard, -grease-pencil, -geometry-nodes, -texturing-shading, -export | https://github.com/scenario-labs/skills (skills/dcc/blender/<name>/SKILL.md) |
+| SVG | svg-animations (paths, morphs, masks, filters); svg-hand-drawn-preview (path-plus-fill "drawing" reveals) | https://github.com/supermemoryai/skills (svg-animations/SKILL.md); https://github.com/shaom/svg-hand-drawn-skill (skills/svg-hand-drawn-preview/SKILL.md) |
+| 2D motion art (Disney's 12 principles) | creative-director, motion-designer, emotional-narrative, timing-mastery, rhythm-pacing, scroll-animations, transition-sequences | https://github.com/dylantarre/animation-principles (skills/<group>/<name>/SKILL.md) |
+
+In Claude Code they are installed in `~/.claude/skills/`. An AI that can fetch URLs reads them from raw.githubusercontent.com on the `main` branch.
 
 ---
 
@@ -54,6 +65,18 @@ Goal: real facts and real photos so the demo feels like *their* site.
 - **Tokens**: 4–6 colours (one pulled from their logo/branding), 3 fonts max (display serif with character + handwritten/script accent + clean sans for UI).
 - **Section list** with one sentence each and the motion that section owns.
 - **Honesty list**: what is real (photos, captions), what is made (3D, AI images — label them), what must be confirmed.
+
+### 3b. Make it feel artistic (not templated)
+Write an **art-direction table** in DIRECTION.md: one row per layer, each with a named artistic reference and the companion skill that delivers it.
+- **An art-historical anchor** that is true to the client's photos (a Dutch still life for flowers on black, a patisserie window for cakes, an editorial print for studios). It decides the light, palette and composition.
+- **Light like a painter** (scenario-blender-lighting-rendering): value separation first (check desaturated), darken the set before brightening the subject, a large soft key, the rim on the key side, every light motivated. Grade in AgX with exposure in the view transform, coloured shadows (never grey), bloom only on metals, a soft vignette and 2% grain.
+- **Mix media on purpose**: rendered 3D + **line art** (Grease Pencil Line Art on the meshes, or SVG strokes) + the client's **real photos**. Use line-to-life transitions (a gold line drawing blooms into the render) and match cuts to photos.
+- **Hand-made type moments**: script words are written on stroke by stroke (svg-hand-drawn-preview: path first, then fill), never just faded in. Labels styled after a period source (botanical plates, recipe cards, film credits).
+- **Act the motion** (scenario-blender-animation, timing-mastery): anticipation before every accent, follow-through after, arcs for every travel, overshoot and settle, snaps authored in 2–3 frames, overlap with staggered starts, odd-frame keys.
+- **Design the rhythm** (rhythm-pacing, emotional-narrative): draw an energy curve across the scroll (calm → accent → flow → crescendo → hush → resolution). Calm beats breathe; accents snap.
+- **One lens, eye height for emotion** (scenario-blender-previs-storyboard): write the beats-of-information list first (one fact per beat); after each move the eye must find one thing.
+- **Previs before polish**: block in grey, render a Workbench animatic at low resolution, drop it into the real scroll player, and fix the timing *in the browser* before materials and lighting.
+- **Page texture**: subtle paper grain, fine rules, shaped section edges, generous negative space.
 
 ### Colour rule
 No colour flashes. Don't toggle section backgrounds at trigger points and don't alternate hard dark/light. Either keep sections in one family of similar lightness, or interpolate `body` background from scroll across a ~0.55vh blend zone. Scalloped/shaped section edges (SVG mask on the section top) make transitions feel designed instead of abrupt.
@@ -320,4 +343,5 @@ DON'T: GSAP tweens on 3D objects · text marquees inside photo walls · backdrop
 - 2026-11-25 · B for Baking · Perf · Laggy: per-frame getBoundingClientRect on 13 cards, innerWidth reads after writes, backdrop-filter over canvas, loader waited for three.js serially → measure once, cache VW/VH, solid nav, parallel boot. **Promoted** (8, 5.5).
 - 2026-11-25 · B for Baking · Taste · User: "remove the text carousel and make it load faster… it's laggy" → no marquees inside photo walls. **Promoted** (6).
 - 2026-11-28 · Bloom Box · Plan · The user wanted a process story (florist cuts stems → wraps → hands over), not an exploding object. Real-time shape keys can't sell paper wrapping, and scripted 3D hands look uncanny → render-sequence mode with an SVG overlay and a match cut to the client's real hand-held photo. **Promoted** (4.4, 4.5, 5.5b).
+- 2026-11-28 · Bloom Box · Taste · The user asked for it to "feel artistic" → art-historical anchor (Dutch still life), painterly light, line-to-life opening, written-on script, botanical labels, an energy curve, previs-first animatic; installed companion expert skills (GSAP official, scenario-labs Blender, SVG, animation principles). **Promoted** (3b, companion skills).
 - 2026-11-28 · Bloom Box · Taste · The user asked for every scene to connect with smooth transitions → one continuous camera, overlapping beats, overlapping captions, a match cut, FLIP into the next section, and a constant background. Added to 4.5 and 5.5b.
