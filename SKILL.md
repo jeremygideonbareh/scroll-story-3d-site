@@ -1,7 +1,7 @@
 ---
 name: scroll-story-3d-site
 description: Build a "3D scroll story" client demo site — one Blender-made hero object (a cake, a bouquet, a box, a product) that turns, opens, explodes into labelled parts and re-forms as the visitor scrolls, wrapped in a max-motion GSAP + Lenis + Three.js site made from the client's own Instagram photos, reviewed to a pass mark and published on GitHub Pages. Use when the user asks for a site "like B for Baking", "like Palmo", "with a 3D object that comes apart on scroll", "3D scroll", or "do the usual 3D build for <client>". Works in Claude Code or ChatGPT: everything needed is in this one file. It improves itself — after every build or review round, append to the Lessons log at the bottom.
-version: 1.0 (2026-11-28) — distilled from B for Baking (Nov 2026), Robert Junior, Imprint, Lifetouch, Roots builds
+version: 1.1 (2026-11-28): added render-sequence mode and mode choice (from the Bloom Box plan). 1.0 was distilled from the B for Baking (Nov 2026), Robert Junior, Imprint, Lifetouch and Roots builds
 ---
 
 # 3D Scroll Story Site
@@ -91,6 +91,26 @@ Write complete `bpy` scripts the user pastes into Blender's **Scripting** tab an
 - End every script by printing a summary (object names, triangle counts, total).
 - Ask the user for a viewport screenshot after each stage and correct from what you see. Never claim it "looks great" without seeing it.
 
+### 4.4 Choose the mode before modelling
+
+| The story needs… | Mode |
+|---|---|
+| An object that opens, explodes and re-forms (rigid parts), plus live interaction with the object | **Real-time GLB** in Three.js (sections 4.1–4.2, 5.2–5.5). Example: the B for Baking cake |
+| Process or action: cutting, folding, pouring, wrapping, cloth, liquids, many moving pieces, a continuous camera move | **Render sequence** (4.5): Blender renders frames that scroll scrubs on a canvas. Example: the Bloom Box florist story |
+| Characters or hands | Don't model hands by script; they look uncanny. Imply the person with tools moving by themselves, use the client's real photos of hands, or draw hands as SVG line art over the render |
+| A light, illustrative brand, or a very small page weight | **Full SVG** + GSAP (DrawSVG-style strokes, MorphSVG and MotionPath are all free in GSAP 3.13) |
+
+Compare the options on: story fit, wow, smoothness, phone performance, weight, feasibility for whoever builds it, interactivity, and match with the client's photos. Show the user the table and recommend one.
+
+### 4.5 Render-sequence mode (Apple-style scroll film)
+- **Lock the timeline first**: e.g. 288 frames at 24 fps (12 s). Write the beat → frame ranges into DIRECTION.md before modelling.
+- **One continuous camera move, no cuts.** Each beat starts before the previous one ends (overlapping Bezier F-curves). Something moves at least every 10% of the frames (dust, petals, a breathing ±2° turn).
+- Render **1080×1080, centre-safe** (the subject stays in the central 60%), so one set covers landscape and portrait with canvas cover-fit. Eevee with motion blur (shutter .5), soft depth of field, AgX colour. PNG → WebP q72: desktop all frames at 1080 (≤ 35 KB each), phone every other frame at 720 (≤ 18 KB each).
+- Shape keys with overshoot (0 → 1.04 → 1) for paper and fabric folding are more predictable than cloth simulation. Use cloth only if the shape key looks stiff.
+- **Match cut to a real photo** at the end: overlay the client's photo on the camera view at 50% and align the angle, tilt, size and black background, then crossfade on the web. The render is the promise; their photo is the proof.
+- **Export 2D anchor points**: a script projects named empties with `bpy_extras.object_utils.world_to_camera_view` for every frame → `story-points.json`. The SVG overlay (cut lines, arrows, labels) follows the rendered objects exactly.
+- Pre-render variants for interaction (e.g. the final pose in 5 wrap colours) and crossfade between them.
+
 ---
 
 ## 5. The web build
@@ -155,6 +175,15 @@ float c = n3(vObjP*38.)*.6 + n3(vObjP*90.)*.4; diffuseColor.rgb *= .8 + .3*c;`);
 - Fonts: `<link rel="preload" as="style" onload="this.rel='stylesheet'">` + `<noscript>` fallback.
 - Images below the fold `loading="lazy" decoding="async"`.
 
+### 5.5b Canvas sequence player (render-sequence mode)
+- One tall section (≈ 700vh desktop, 520vh phone) with a sticky full-screen `<canvas>` and an SVG overlay (`viewBox="0 0 1 1" preserveAspectRatio="xMidYMid slice"`).
+- A ScrollTrigger writes `P.story` (0–1). `target = P.story * (n - 1)`; each frame `cur += (target - cur) * 0.18`. Draw frame `floor(cur)` at alpha 1 and the next frame at alpha `frac` for sub-frame smoothness. Redraw only when `cur` changes by more than 0.01.
+- Load frames progressively: every 8th, then every 4th, then every 2nd, then the rest, using `createImageBitmap` (decodes off the main thread). Always draw the nearest loaded frame, so the canvas is never blank. The loader exits after the first 24 key frames, not all of them.
+- Cover-fit maths on the canvas, DPR ≤ 1.5, phone set chosen by `matchMedia('(max-width: 760px), (pointer: coarse)')`.
+- Captions, SVG strokes and the photo crossfade all read `P.story` through `smooth(a,b,v)` windows that overlap by about 10%.
+- Hand off to the next section with a FLIP (the last image flies into its slot in the next section) on an unchanged background colour.
+- Budget: desktop ≤ 10 MB streamed, phone ≤ 3 MB; no WebGL, so phones scrub at 50+ fps.
+
 ### 5.6 Interaction and conversion
 - Enquiry tray (`role="dialog"`, `aria-labelledby`, focus first field on open, Esc closes and returns focus) that builds a WhatsApp message: items + date + notes. Date `min` = tomorrow from **local** date parts (not `toISOString()`, which is UTC and allows "today" after midnight IST).
 - "+" buttons fly a dot into the tray. Tray chip shows only when count > 0 ("Enquiry (2)"); when empty, show a small "Order" pill so there is always a CTA after the nav hides.
@@ -165,7 +194,7 @@ float c = n3(vObjP*38.)*.6 + n3(vObjP*90.)*.4; diffuseColor.rgb *= .8 + .3*c;`);
 
 ## 6. Motion inventory (pick what serves the story; 15+ distinct authored motions)
 
-Global: counting loader tied to the concept · curtain/shaped wipe exit · custom cursor (start hidden until first pointermove; fine pointers only) · magnetic CTAs · nav hide-on-scroll-down/solid-after-60px.
+Global (both modes): counting loader tied to the concept · curtain/shaped wipe exit · custom cursor (start hidden until first pointermove; fine pointers only) · magnetic CTAs · nav hide-on-scroll-down/solid-after-60px.
 Vertical: word-split headline reveal (`yPercent:115→0`, stagger .05, `expo.out`) · clip-path image reveals with inner parallax · statement words scrubbed `opacity .14→1` with tilted highlight chips (animate chip opacity/y and a pseudo-element background `scaleX`, NOT `scale` on inline-blocks — it opens gaps in the text) · SVG doodles drawing in · counters · polaroids flying into a fanned stack · MotionPath item (a scooter, a petal, a bee) along a dashed route · footer giant letters rising + tap-to-scatter physics (stop the canvas when everything has settled).
 Horizontal: pinned horizontal photo track with per-card swing/parallax (measure card positions ONCE per refresh, never per frame) · one hero ticker at most.
 3D: the 4 beats above + pointer parallax on desktop + slow idle turn.
@@ -279,6 +308,7 @@ DON'T: GSAP tweens on 3D objects · text marquees inside photo walls · backdrop
 | 2026-11-18 | Imprint Studio | – | – | 6.5 | 7.3 | – | Short-phone collisions, pinned-strip on URL bar hide |
 | 2026-11-23 | The Roots Shillong | – | – | 7.0 | 7.6 | – | Logo loader, touch reels |
 | 2026-11-25 | B for Baking | Palmo | Blender cake (Draco 220 KB) | 6.5 | 7.6 | – | Then perf pass: laptop loader 4.5–7.7 s → 2.6 s; marquee removed at user request |
+| 2026-11-28 | Bloom Box Shillong | Palmo pattern → florist process film | Blender render sequence (planned, ChatGPT build) | – | – | – | Cut → gather → wrap → match cut to her real photo |
 
 ### Lessons log (append newest at the bottom)
 - 2026-11-25 · B for Baking · R1 6.5 · Nav invisible (GSAP .from + CSS transform transition) → inner wrapper. **Promoted** (Bugs).
@@ -289,3 +319,5 @@ DON'T: GSAP tweens on 3D objects · text marquees inside photo walls · backdrop
 - 2026-11-25 · B for Baking · R2 · Cake exit flew across the headline; dead frames between chapters → fade headline first, overlap fades. **Promoted** (5.3).
 - 2026-11-25 · B for Baking · Perf · Laggy: per-frame getBoundingClientRect on 13 cards, innerWidth reads after writes, backdrop-filter over canvas, loader waited for three.js serially → measure once, cache VW/VH, solid nav, parallel boot. **Promoted** (8, 5.5).
 - 2026-11-25 · B for Baking · Taste · User: "remove the text carousel and make it load faster… it's laggy" → no marquees inside photo walls. **Promoted** (6).
+- 2026-11-28 · Bloom Box · Plan · The user wanted a process story (florist cuts stems → wraps → hands over), not an exploding object. Real-time shape keys can't sell paper wrapping, and scripted 3D hands look uncanny → render-sequence mode with an SVG overlay and a match cut to the client's real hand-held photo. **Promoted** (4.4, 4.5, 5.5b).
+- 2026-11-28 · Bloom Box · Taste · The user asked for every scene to connect with smooth transitions → one continuous camera, overlapping beats, overlapping captions, a match cut, FLIP into the next section, and a constant background. Added to 4.5 and 5.5b.
