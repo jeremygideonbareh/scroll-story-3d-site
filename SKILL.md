@@ -1,7 +1,7 @@
 ---
 name: scroll-story-3d-site
 description: Build a "3D scroll story" client demo site — one Blender-made hero object (a cake, a bouquet, a box, a product) that turns, opens, explodes into labelled parts and re-forms as the visitor scrolls, wrapped in a max-motion GSAP + Lenis + Three.js site made from the client's own Instagram photos, reviewed to a pass mark and published on GitHub Pages. Use when the user asks for a site "like B for Baking", "like Palmo", "with a 3D object that comes apart on scroll", "3D scroll", or "do the usual 3D build for <client>". Works in Claude Code or ChatGPT: everything needed is in this one file. It improves itself — after every build or review round, append to the Lessons log at the bottom.
-version: 1.2 (2026-11-28): added the art-direction layer (section 3b) and companion expert skills. 1.1 added render-sequence mode. 1.0 was distilled from the B for Baking (Nov 2026), Robert Junior, Imprint, Lifetouch and Roots builds
+version: 1.3 (2026-11-29): added oil-motion, hallmark, logo-design and video-shotcraft as companions. 1.2 added the art-direction layer (section 3b) and companion expert skills. 1.1 added render-sequence mode. 1.0 was distilled from the B for Baking (Nov 2026), Robert Junior, Imprint, Lifetouch and Roots builds
 ---
 
 # 3D Scroll Story Site
@@ -17,6 +17,10 @@ This file is a living playbook. Read it top to bottom before a build. Follow the
 | GSAP (official) | gsap-core, gsap-timeline, gsap-scrolltrigger, gsap-plugins, gsap-utils, gsap-performance | https://github.com/greensock/gsap-skills (skills/<name>/SKILL.md) |
 | Blender (Blender Studio practice) | scenario-blender-expert (load first), -animation, -lighting-rendering, -previs-storyboard, -grease-pencil, -geometry-nodes, -texturing-shading, -export | https://github.com/scenario-labs/skills (skills/dcc/blender/<name>/SKILL.md) |
 | SVG | svg-animations (paths, morphs, masks, filters); svg-hand-drawn-preview (path-plus-fill "drawing" reveals) | https://github.com/supermemoryai/skills (svg-animations/SKILL.md); https://github.com/shaom/svg-hand-drawn-skill (skills/svg-hand-drawn-preview/SKILL.md) |
+| Scroll and pointer frame sequences | oil-motion: compiles frames or video into scroll, pointer or drag-driven web animation, with compression and a timeline manifest (its optional AI frame generation goes through zenmux and needs a key) | https://github.com/oil-oil/oil-motion (SKILL.md at the root) |
+| Anti-template design check | hallmark: the floor and gates, browser lint at 8 widths; use `/hallmark audit <path>` before a review round | https://github.com/Nutlope/hallmark (skills/hallmark/SKILL.md) |
+| Client logos | logo-design: brief → SVG logo → tests → favicon set and brand guide, for clients without a vector logo | https://github.com/kaankiziltug/logo-design-skill (skills/logo-design/SKILL.md) |
+| Pitch promo video | video-shotcraft: a 20–40 s Remotion promo made from the live demo's real pages, to send with the client message | https://github.com/Vincentwei1021/video-shotcraft (SKILL.md at the root) |
 | 2D motion art (Disney's 12 principles) | creative-director, motion-designer, emotional-narrative, timing-mastery, rhythm-pacing, scroll-animations, transition-sequences | https://github.com/dylantarre/animation-principles (skills/<group>/<name>/SKILL.md) |
 
 In Claude Code they are installed in `~/.claude/skills/`. An AI that can fetch URLs reads them from raw.githubusercontent.com on the `main` branch.
@@ -344,4 +348,5 @@ DON'T: GSAP tweens on 3D objects · text marquees inside photo walls · backdrop
 - 2026-11-25 · B for Baking · Taste · User: "remove the text carousel and make it load faster… it's laggy" → no marquees inside photo walls. **Promoted** (6).
 - 2026-11-28 · Bloom Box · Plan · The user wanted a process story (florist cuts stems → wraps → hands over), not an exploding object. Real-time shape keys can't sell paper wrapping, and scripted 3D hands look uncanny → render-sequence mode with an SVG overlay and a match cut to the client's real hand-held photo. **Promoted** (4.4, 4.5, 5.5b).
 - 2026-11-28 · Bloom Box · Taste · The user asked for it to "feel artistic" → art-historical anchor (Dutch still life), painterly light, line-to-life opening, written-on script, botanical labels, an energy curve, previs-first animatic; installed companion expert skills (GSAP official, scenario-labs Blender, SVG, animation principles). **Promoted** (3b, companion skills).
+- 2026-11-29 · Toolkit · Vetted and installed four more companions from a 25-skill roundup: oil-motion (frame sequences on scroll), hallmark (anti-template audit), logo-design (vector logos), video-shotcraft (promo video for the pitch). Skipped YouTube, game and deck tools as off-scope.
 - 2026-11-28 · Bloom Box · Taste · The user asked for every scene to connect with smooth transitions → one continuous camera, overlapping beats, overlapping captions, a match cut, FLIP into the next section, and a constant background. Added to 4.5 and 5.5b.
